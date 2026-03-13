@@ -203,7 +203,7 @@ VALUES
    ARRAY['Yellow Fever (if arriving from endemic country)'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Rabies (for long-term stays)', 'Meningitis'],
    ARRAY['Malaria', 'Typhoid', 'Hepatitis A', 'Waterborne diseases'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Malaria prophylaxis is strongly recommended for all travellers. Bring adequate supplies of any prescription medication as availability may be limited.',
    1),
 
@@ -211,23 +211,23 @@ VALUES
    ARRAY['Yellow Fever (if arriving from endemic country)'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Rabies', 'Meningitis', 'Cholera'],
    ARRAY['Malaria', 'Typhoid', 'Rabies', 'Waterborne diseases', 'Dengue Fever'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Malaria risk is high in coastal and low-altitude areas. Prescription antimalarials are recommended. Altitude sickness may affect travellers to highland areas above 2500m.',
    1),
 
   ('ZA', 'South Africa',
-   ARRAY[],
+   ARRAY[]::TEXT[],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis (Limpopo & KwaZulu-Natal)', 'Rabies'],
    ARRAY['Malaria (northern border areas)', 'HIV/AIDS', 'Waterborne diseases in rural areas'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Malaria risk exists in the Limpopo, Mpumalanga, and KwaZulu-Natal provinces near the borders. Prophylaxis is recommended if visiting Kruger National Park. No risk in Cape Town or Johannesburg.',
    0),
 
   ('MA', 'Morocco',
-   ARRAY[],
+   ARRAY[]::TEXT[],
    ARRAY['Hepatitis A', 'Typhoid', 'Rabies', 'Hepatitis B'],
    ARRAY['Waterborne diseases', 'Food-borne illness', 'Sandfly fever'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'No malaria risk. Tap water is generally safe in cities but travellers with sensitive stomachs should stick to bottled water. Food safety standards vary widely.',
    0),
 
@@ -235,7 +235,7 @@ VALUES
    ARRAY['Yellow Fever (if arriving from endemic country)'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Rabies', 'Meningitis', 'Cholera'],
    ARRAY['Malaria', 'Typhoid', 'Schistosomiasis', 'Waterborne diseases', 'Rabies'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Malaria is prevalent throughout Tanzania including Zanzibar. Prophylaxis is strongly recommended. Avoid swimming in Lake Victoria and other freshwater bodies due to schistosomiasis risk.',
    1),
 
@@ -243,7 +243,7 @@ VALUES
    ARRAY['Yellow Fever'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Rabies', 'Meningitis', 'Cholera'],
    ARRAY['Malaria', 'Typhoid', 'Ebola (border regions)', 'Waterborne diseases'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Yellow Fever vaccination is mandatory for all travellers. Malaria prophylaxis is essential. Monitor travel advisories for Ebola outbreaks in border regions with DRC.',
    1),
 
@@ -251,7 +251,7 @@ VALUES
    ARRAY['Yellow Fever'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Meningitis', 'Polio booster', 'Cholera'],
    ARRAY['Malaria', 'Typhoid', 'Lassa Fever', 'Cholera', 'Waterborne diseases', 'Monkey Pox'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Yellow Fever vaccination certificate is required for entry. Malaria is prevalent throughout the country. Lassa Fever is endemic in some areas. Avoid drinking tap water.',
    2),
 
@@ -259,7 +259,7 @@ VALUES
    ARRAY['Yellow Fever'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Meningitis', 'Rabies', 'Cholera'],
    ARRAY['Malaria', 'Typhoid', 'Waterborne diseases', 'Cholera'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Yellow Fever vaccination is mandatory. Malaria is prevalent across the country — prophylaxis is essential. Avoid tap water; use bottled or treated water.',
    1),
 
@@ -267,7 +267,7 @@ VALUES
    ARRAY['Yellow Fever (if arriving from endemic country)'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Rabies', 'Meningitis', 'Cholera'],
    ARRAY['Malaria (below 2000m)', 'Typhoid', 'Waterborne diseases', 'Altitude sickness'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Malaria exists at altitudes below 2000m. Addis Ababa at 2400m is malaria-free. Altitude sickness may affect travellers arriving in Addis Ababa — allow 2–3 days to acclimatise before trekking.',
    1),
 
@@ -275,7 +275,7 @@ VALUES
    ARRAY['Yellow Fever'],
    ARRAY['Hepatitis A', 'Typhoid', 'Malaria prophylaxis', 'Meningitis', 'Rabies', 'Cholera'],
    ARRAY['Malaria', 'Typhoid', 'Waterborne diseases', 'Dengue Fever'],
-   ARRAY[],
+   ARRAY[]::TEXT[],
    'Yellow Fever vaccination certificate is required for entry. Malaria prophylaxis is essential for all travellers. Dakar has lower risk than rural areas but prophylaxis is still recommended.',
    1)
-ON CONFLICT (country_code) DO NOTHING;
+ON CONFLICT (country_code) DO NOTHING; 
