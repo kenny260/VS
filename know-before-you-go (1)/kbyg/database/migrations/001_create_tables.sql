@@ -8,7 +8,7 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 
--- ── COUNTRIES ──────────────────────────────────────────────
+-- ── COUNTRIES 
 CREATE TABLE IF NOT EXISTS countries (
   id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   country_code     CHAR(2)     NOT NULL UNIQUE,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS countries (
 );
 
 
--- ── VISA REQUIREMENTS ──────────────────────────────────────
+-- ── VISA REQUIREMENTS 
 CREATE TABLE IF NOT EXISTS visa_requirements (
   id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   country_code     CHAR(2)     NOT NULL UNIQUE,
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS visa_requirements (
 );
 
 
--- ── EMERGENCY CONTACTS ─────────────────────────────────────
+-- ── EMERGENCY CONTACTS 
 CREATE TABLE IF NOT EXISTS emergency_contacts (
   id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   country_code      CHAR(2)     NOT NULL UNIQUE,
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS emergency_contacts (
 );
 
 
--- ── CULTURAL GUIDELINES ────────────────────────────────────
+-- ── CULTURAL GUIDELINES 
 CREATE TABLE IF NOT EXISTS cultural_guidelines (
   id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   country_code    CHAR(2)     NOT NULL UNIQUE,
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS cultural_guidelines (
 );
 
 
--- ── HEALTH ADVISORIES ──────────────────────────────────────
+-- ── HEALTH ADVISORIES 
 CREATE TABLE IF NOT EXISTS health_advisories (
   id                    UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   country_code          CHAR(2)     NOT NULL UNIQUE,
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS health_advisories (
 );
 
 
--- ── NEWSLETTER SUBSCRIBERS ─────────────────────────────────
+-- ── NEWSLETTER SUBSCRIBERS 
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   name       TEXT,
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
 );
 
 
--- ── ADMIN USERS ────────────────────────────────────────────
+-- ── ADMIN USERS 
 CREATE TABLE IF NOT EXISTS admin_users (
   id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   name          TEXT,
@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
 );
 
 
--- ── INDEXES ────────────────────────────────────────────────
+-- ── INDEXES 
 CREATE INDEX IF NOT EXISTS idx_countries_code       ON countries           (country_code);
 CREATE INDEX IF NOT EXISTS idx_visa_code            ON visa_requirements   (country_code);
 CREATE INDEX IF NOT EXISTS idx_emergency_code       ON emergency_contacts  (country_code);
@@ -123,7 +123,7 @@ CREATE INDEX IF NOT EXISTS idx_newsletter_email     ON newsletter_subscribers (e
 CREATE INDEX IF NOT EXISTS idx_newsletter_created   ON newsletter_subscribers (created_at DESC);
 
 
--- ── AUTO-UPDATE updated_at ─────────────────────────────────
+-- ── AUTO-UPDATE updated_at 
 CREATE OR REPLACE FUNCTION update_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN

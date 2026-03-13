@@ -1,15 +1,24 @@
 /**
- * app.js
- * ─────────────────────────────────────────────────────
- * Main application logic for the KBYG user frontend.
- *
- * Requires: config.js, api.js (loaded before this file)
+ * app.js — KBYG User Frontend
+ * Requires: config.js, api.js
  */
-
 'use strict';
 
-/* ── STATE ── */
 let ALL = [];
+
+/* ── Unique fallback hero images per country code ── */
+const COUNTRY_IMAGES = {
+  RW: 'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=800&q=80', // Rwanda gorillas/hills
+  KE: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&q=80', // Kenya savannah
+  TZ: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800&q=80', // Tanzania Serengeti
+  UG: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=800&q=80', // Uganda landscape
+  NG: 'https://images.unsplash.com/photo-1569060762641-f3dc8b86f8e1?w=800&q=80', // Nigeria Lagos
+  GH: 'https://images.unsplash.com/photo-1614859324967-b4e51c9d9c80?w=800&q=80', // Ghana coast
+  ZA: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=800&q=80', // South Africa Cape Town
+  MA: 'https://images.unsplash.com/photo-1548704606-571c77043fa3?w=800&q=80', // Morocco Marrakech
+  ET: 'https://images.unsplash.com/photo-1589553416260-f586c8f1514f?w=800&q=80', // Ethiopia mountains
+  SN: 'https://images.unsplash.com/photo-1559494007-9f5847c49d94?w=800&q=80', // Senegal coast
+};
 
 /* ── SVG ICONS ── */
 const IC = {
@@ -36,7 +45,6 @@ const IC = {
 /* ── DOM HELPERS ── */
 function setEl(id, html)  { const e = document.getElementById(id); if (e) e.innerHTML  = html; }
 function setTxt(id, text) { const e = document.getElementById(id); if (e) e.textContent = text; }
-
 function setLoader(pct, text) {
   document.getElementById('ld-bar').style.width = `${pct}%`;
   document.getElementById('ld-txt').textContent  = text;
@@ -46,9 +54,8 @@ function hideLoader() {
   el.style.opacity = '0';
   setTimeout(() => { el.style.display = 'none'; }, 440);
 }
-function showApp() {
-  document.getElementById('app').style.display = 'block';
-}
+function showApp() { document.getElementById('app').style.display = 'block'; }
+
 function toast(msg, type = 'ok') {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -66,8 +73,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     ALL = Array.isArray(res) ? res : (res.countries || res.data || []);
     setLoader(100, 'Ready');
     setTimeout(() => {
-      hideLoader();
-      showApp();
+      hideLoader(); showApp();
       renderSkeletons(10);
       setTimeout(() => {
         renderCountries(ALL);
@@ -75,34 +81,29 @@ window.addEventListener('DOMContentLoaded', async () => {
       }, 120);
     }, 280);
   } catch (err) {
-    console.error('[KBYG] Failed to load countries:', err.message);
+    console.error('[KBYG] Boot error:', err.message);
     setLoader(100, 'Error loading');
     setTimeout(() => {
-      hideLoader();
-      showApp();
-      renderError();
+      hideLoader(); showApp(); renderError();
       setTxt('count-lbl', 'Unavailable');
     }, 600);
   }
 });
 
-/* ── NEWSLETTER MODAL ── */
-function openNL() { document.getElementById('nl-overlay').classList.add('open'); }
-function closeNLBtn() { document.getElementById('nl-overlay').classList.remove('open'); }
-function closeNL(e) { if (e.target === document.getElementById('nl-overlay')) closeNLBtn(); }
+/* ── NEWSLETTER ── */
+function openNL()    { document.getElementById('nl-overlay').classList.add('open'); }
+function closeNLBtn(){ document.getElementById('nl-overlay').classList.remove('open'); }
+function closeNL(e)  { if (e.target === document.getElementById('nl-overlay')) closeNLBtn(); }
 
 async function submitNewsletter() {
   const name  = document.getElementById('nl-name').value.trim();
   const email = document.getElementById('nl-email').value.trim();
   const errEl = document.getElementById('nl-modal-err');
   errEl.style.display = 'none';
-
   if (!email) { errEl.textContent = 'Please enter your email address.'; errEl.style.display = 'block'; return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = 'Please enter a valid email address.'; errEl.style.display = 'block'; return; }
-
   const btn = document.getElementById('nl-btn');
   btn.disabled = true; btn.classList.add('loading'); btn.textContent = 'Subscribing';
-
   try {
     await api(EP.NEWSLETTER, { method: 'POST', body: JSON.stringify({ name, email }) });
     document.getElementById('nl-modal-form').style.display = 'none';
@@ -119,12 +120,9 @@ async function submitInlineNewsletter() {
   const msgEl = document.getElementById('nl-inline-msg');
   const btn   = document.getElementById('nl-inline-btn');
   msgEl.style.display = 'none';
-
   if (!email) { msgEl.textContent = 'Please enter your email address.'; msgEl.className = 'err'; msgEl.style.display = 'block'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msgEl.textContent = 'Please enter a valid email address.'; msgEl.className = 'err'; msgEl.style.display = 'block'; return; }
-
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msgEl.textContent = 'Please enter a valid email.'; msgEl.className = 'err'; msgEl.style.display = 'block'; return; }
   btn.disabled = true; btn.textContent = 'Subscribing...';
-
   try {
     await api(EP.NEWSLETTER, { method: 'POST', body: JSON.stringify({ email }) });
     document.getElementById('nl-inline-email').value = '';
@@ -139,84 +137,83 @@ async function submitInlineNewsletter() {
 }
 
 /* ── LABEL HELPERS ── */
-function advClass(lvl) { return ['b1','b2','b3','b4'][Math.min((lvl || 1), 4) - 1]; }
-function advLabel(lvl) { return ['Normal Precautions','Exercise Caution','Reconsider Travel','Do Not Travel'][Math.min((lvl || 1), 4) - 1]; }
-
-function visaLabel(s = '') {
+function advClass(lvl) { return ['b1','b2','b3','b4'][Math.min((lvl||1),4)-1]; }
+function advLabel(lvl) { return ['Normal Precautions','Exercise Caution','Reconsider Travel','Do Not Travel'][Math.min((lvl||1),4)-1]; }
+function visaLabel(s='') {
   const l = s.toLowerCase();
-  if (l.includes('free'))     return 'Visa Free';
-  if (l.includes('arrival'))  return 'Visa on Arrival';
-  if (l.includes('required')) return 'Visa Required';
+  if (l.includes('free'))    return 'Visa Free';
+  if (l.includes('arrival')) return 'Visa on Arrival';
+  if (l.includes('evisa') || l.includes('e-visa')) return 'eVisa Required';
+  if (l.includes('required'))return 'Visa Required';
   return 'Check Visa';
 }
-function visaClass(s = '') {
+function visaClass(s='') {
   const l = s.toLowerCase();
   if (l.includes('free'))    return 'tg';
   if (l.includes('arrival')) return 'tw';
   return '';
 }
-function healthLabel(lvl = 0) { return ['All Clear','Watch','Alert','Warning'][Math.min(lvl, 3)]; }
-function healthClass(lvl = 0) { return lvl >= 2 ? 'tw' : lvl === 1 ? '' : 'tg'; }
+function healthLabel(lvl=0){ return ['All Clear','Watch','Alert','Warning'][Math.min(lvl,3)]; }
+function healthClass(lvl=0){ return lvl>=2?'tw':lvl===1?'':'tg'; }
 
 /* ── COUNTRY GRID ── */
 function renderSkeletons(n) {
-  setEl('grid', Array.from({ length: n }, () => `
+  setEl('grid', Array.from({length:n},()=>`
     <div class="sk">
-      <div class="skel" style="height:188px;border-radius:0;"></div>
-      <div style="padding:16px 18px 20px;">
-        <div class="skel" style="height:20px;width:62%;margin-bottom:11px;"></div>
-        <div class="skel" style="height:11px;width:44%;margin-bottom:14px;"></div>
-        <div class="skel" style="height:9px;width:78%;"></div>
+      <div class="skel" style="height:240px;border-radius:0;"></div>
+      <div style="padding:22px 24px 26px;">
+        <div class="skel" style="height:28px;width:65%;margin-bottom:12px;border-radius:8px;"></div>
+        <div class="skel" style="height:14px;width:45%;margin-bottom:18px;border-radius:6px;"></div>
+        <div class="skel" style="height:12px;width:80%;border-radius:6px;"></div>
       </div>
     </div>`).join(''));
 }
-
 function renderError() {
-  setEl('grid', `<p style="padding:40px 0;color:var(--muted);font-size:0.85rem;grid-column:1/-1;">
-    Could not load destinations. Please check your connection and refresh.
+  setEl('grid',`<p style="padding:60px 0;color:#a0a0b0;font-size:1.05rem;grid-column:1/-1;text-align:center;">
+    Could not load destinations. Please check your connection and try again.
   </p>`);
 }
-
 function renderCountries(list) {
-  if (!list || !list.length) { renderError(); return; }
-  setEl('grid', list.map((c, i) => {
-    const code = c.country_code || c.code || '';
-    const name = c.country_name || c.name || '';
-    const img  = c.hero_image   || c.heroImg || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=75';
-    const lvl  = c.advisory_level || c.advisory || 1;
-    const vs   = c.visa_status   || c.visaStatus || '';
-    const hlvl = c.cdc_notice_level || 0;
-    const lang = (c.language || '').split(',')[0];
+  if (!list||!list.length){ renderError(); return; }
+  setEl('grid', list.map((c,i)=>{
+    const code = c.country_code||c.code||'';
+    const name = c.country_name||c.name||'';
+    // Use unique image per country — prefer DB value, fall back to country-specific default
+    const img  = c.hero_image||c.heroImg||COUNTRY_IMAGES[code]||COUNTRY_IMAGES.KE;
+    const lvl  = c.advisory_level||c.advisory||1;
+    const vs   = c.visa_status||c.visaStatus||'';
+    const hlvl = c.cdc_notice_level||0;
+    const lang = (c.language||'').split(',')[0];
     return `
-      <div class="c-card" onclick="openCountry('${code}')" style="animation-delay:${i * 0.05}s">
+      <div class="c-card" onclick="openCountry('${code}')" style="animation-delay:${i*0.06}s">
         <div class="c-img">
-          <img src="${img}" alt="${name}" loading="lazy">
+          <img src="${img}" alt="${name}" loading="lazy"
+            onerror="this.src='${COUNTRY_IMAGES.KE}'">
           <div class="c-img-fade"></div>
-          <div class="c-flag">${c.flag || ''}</div>
+          <div class="c-flag">${c.flag||''}</div>
           <div class="c-badge ${advClass(lvl)}">${advLabel(lvl)}</div>
         </div>
         <div class="c-body">
           <div class="c-name">${name}</div>
-          <div class="c-meta">${c.region || ''} &nbsp;&middot;&nbsp; ${c.capital || ''}</div>
+          <div class="c-meta">${c.region||''} &nbsp;&middot;&nbsp; ${c.capital||''}</div>
           <div class="c-tags">
             <span class="tag tv ${visaClass(vs)}">${visaLabel(vs)}</span>
             <span class="tag ${healthClass(hlvl)}">Health: ${healthLabel(hlvl)}</span>
-            ${lang ? `<span class="tag">${lang}</span>` : ''}
+            ${lang?`<span class="tag">${lang}</span>`:''}
           </div>
         </div>
       </div>`;
   }).join(''));
 }
-
 function filterCountries(q) {
   const lq = q.toLowerCase();
-  const visible = ALL.filter(c =>
-    (c.country_name || c.name || '').toLowerCase().includes(lq) ||
-    (c.region  || '').toLowerCase().includes(lq) ||
-    (c.capital || '').toLowerCase().includes(lq)
+  const visible = ALL.filter(c=>
+    (c.country_name||c.name||'').toLowerCase().includes(lq)||
+    (c.region||'').toLowerCase().includes(lq)||
+    (c.capital||'').toLowerCase().includes(lq)
   );
   renderCountries(visible);
-  setTxt('count-lbl', `${visible.length} destination${visible.length !== 1 ? 's' : ''}`);
+  setTxt('count-lbl',`${visible.length} destination${visible.length!==1?'s':''}`);
 }
 
 /* ── COUNTRY DETAIL ── */
@@ -224,151 +221,136 @@ async function openCountry(code) {
   document.getElementById('home').style.display      = 'none';
   document.getElementById('detail').style.display    = 'block';
   document.getElementById('float-btn').style.display = 'flex';
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
   switchTab('overview');
 
-  setTxt('d-name', 'Loading');
-  ['d-flag','d-reg','d-adv','d-desc'].forEach(id => setTxt(id, ''));
-  const ph = `<div class="skel" style="height:72px;"></div>`;
-  ['d-tiles','d-strip','d-places','d-dd','d-legal','d-visa','d-health','d-em']
-    .forEach(id => setEl(id, ph));
+  setTxt('d-name','Loading');
+  ['d-flag','d-reg','d-adv','d-desc'].forEach(id=>setTxt(id,''));
+  const ph=`<div class="skel" style="height:80px;"></div>`;
+  ['d-tiles','d-strip','d-places','d-dd','d-legal','d-visa','d-health','d-em'].forEach(id=>setEl(id,ph));
 
   try {
     const [country, visa, health, emergency, dd] = await Promise.all([
       api(EP.COUNTRY(code)),
-      api(EP.VISA(code)).catch(() => ({})),
-      api(EP.HEALTH(code)).catch(() => ({})),
-      api(EP.EMERGENCY(code)).catch(() => ({})),
-      api(EP.DOS_DONTS(code)).catch(() => ({})),
+      api(EP.VISA(code)).catch(()=>({})),
+      api(EP.HEALTH(code)).catch(()=>({})),
+      api(EP.EMERGENCY(code)).catch(()=>({})),
+      api(EP.DOS_DONTS(code)).catch(()=>({})),
     ]);
-
-    // Normalise — handle both flat and nested API response shapes
-    const c  = country.country      || country.data      || country;
-    const v  = visa.visa            || visa.data         || visa       || {};
-    const h  = health.health        || health.data       || health     || {};
-    const em = emergency.emergency  || emergency.data    || emergency  || {};
-    const d  = dd.guidelines        || dd.data           || dd         || {};
-
-    buildHero(c);
+    const c  = country.country   ||country.data   ||country;
+    const v  = visa.visa         ||visa.data       ||visa    ||{};
+    const h  = health.health     ||health.data     ||health  ||{};
+    const em = emergency.emergency||emergency.data ||emergency||{};
+    const d  = dd.guidelines     ||dd.data         ||dd      ||{};
+    buildHero(c, code);
     buildOverview(c);
     buildPlaces(c);
-    buildRules(d, c);
-    buildVisa(v, c);
-    buildHealth(h, c);
+    buildRules(d,c);
+    buildVisa(v,c);
+    buildHealth(h,c);
     buildEmergency(em);
-
-  } catch (err) {
-    console.error('[KBYG] Failed to load country:', err.message);
-    toast('Failed to load country data. Please try again.', 'err');
-    setTxt('d-name', 'Error');
+  } catch(err) {
+    console.error('[KBYG] Country load error:',err.message);
+    toast('Failed to load country data. Please try again.','err');
+    setTxt('d-name','Error');
   }
 }
 
-/* ── BUILD: HERO ── */
-function buildHero(c) {
-  document.getElementById('d-img').src =
-    c.hero_image || c.heroImg ||
-    'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=80';
-  setTxt('d-flag', c.flag || '');
-  setTxt('d-name', (c.country_name || c.name || '').toUpperCase());
-  setTxt('d-reg',  c.region || '');
-  const lvl = c.advisory_level || c.advisory || 1;
+/* ── BUILD FUNCTIONS ── */
+function buildHero(c, code) {
+  const img = c.hero_image||c.heroImg||COUNTRY_IMAGES[code]||COUNTRY_IMAGES.KE;
+  document.getElementById('d-img').src = img;
+  setTxt('d-flag', c.flag||'');
+  setTxt('d-name',(c.country_name||c.name||'').toUpperCase());
+  setTxt('d-reg', c.region||'');
+  const lvl = c.advisory_level||c.advisory||1;
   const adv = document.getElementById('d-adv');
   adv.textContent = advLabel(lvl);
   adv.className   = `d-adv ${advClass(lvl)}`;
 }
 
-/* ── BUILD: OVERVIEW ── */
-function tile(ico, lbl, val) {
+function tile(ico,lbl,val){
   return `<div class="i-tile"><div class="i-ico">${ico}</div><div class="i-lbl">${lbl}</div><div class="i-val">${val}</div></div>`;
 }
 
 function buildOverview(c) {
-  setTxt('d-desc', c.description || '');
-  setEl('d-tiles', [
-    tile(IC.cap,   'Capital',    c.capital              || '—'),
-    tile(IC.money, 'Currency',   c.currency             || '—'),
-    tile(IC.lang,  'Language',  (c.language || '—').split(',')[0]),
-    tile(IC.pop,   'Population', c.population           || '—'),
-    tile(IC.plug,  'Power',      c.power_voltage        || '—'),
-    tile(IC.clock, 'Timezone',   c.timezone             || '—'),
-    tile(IC.tip,   'Tipping',    c.tipping              || '—'),
-    tile(IC.temp,  'Climate',    c.climate              || '—'),
+  setTxt('d-desc', c.description||'');
+  setEl('d-tiles',[
+    tile(IC.cap,  'Capital',    c.capital||(c.country_name+' Capital')||'—'),
+    tile(IC.money,'Currency',   c.currency||'—'),
+    tile(IC.lang, 'Language',  (c.language||'—').split(',')[0]),
+    tile(IC.pop,  'Population', c.population||'—'),
+    tile(IC.plug, 'Power',      c.power_voltage||'—'),
+    tile(IC.clock,'Timezone',   c.timezone||'—'),
+    tile(IC.tip,  'Tipping',    c.tipping||'—'),
+    tile(IC.temp, 'Climate',    c.climate||'—'),
   ].join(''));
-
-  const places = c.places || [];
-  setEl('d-strip',
-    places.map(p => `<div class="ps-it"><img src="${p.image || p.img || ''}" alt="${p.name || ''}" loading="lazy"></div>`).join('')
-    || `<p style="color:var(--muted);font-size:0.82rem;">No highlights available.</p>`
-  );
+  const places = c.places||[];
+  setEl('d-strip', places.map(p=>
+    `<div class="ps-it"><img src="${p.image||p.img||''}" alt="${p.name||''}" loading="lazy"></div>`
+  ).join('')||`<p style="color:#a0a0b0;font-size:1rem;">No highlights available.</p>`);
 }
 
-/* ── BUILD: PLACES ── */
 function buildPlaces(c) {
-  const places = c.places || [];
+  const places = c.places||[];
   setEl('d-places', places.length
-    ? places.map(p => `
+    ? places.map(p=>`
         <div class="p-card">
-          <img src="${p.image || p.img || ''}" alt="${p.name || ''}" loading="lazy">
+          <img src="${p.image||p.img||''}" alt="${p.name||''}" loading="lazy">
           <div class="p-fade"></div>
           <div class="p-lbl">
-            <div class="p-name">${p.name || ''}</div>
-            <div class="p-desc">${p.description || p.desc || ''}</div>
+            <div class="p-name">${p.name||''}</div>
+            <div class="p-desc">${p.description||p.desc||''}</div>
           </div>
         </div>`).join('')
-    : `<p style="color:var(--muted);font-size:0.82rem;">No destination data available.</p>`
+    : `<p style="color:#a0a0b0;font-size:1rem;">No destination data available.</p>`
   );
 }
 
-/* ── BUILD: DOS & DON'TS ── */
-function buildRules(d, c) {
-  const dos   = d.dos   || c.dos   || [];
-  const donts = d.donts || c.donts || [];
-  const legal = d.legal_warnings || c.legalWarnings || d.warnings || [];
-
-  setEl('d-dd', `
+function buildRules(d,c) {
+  const dos   = d.dos  ||c.dos  ||[];
+  const donts = d.donts||c.donts||[];
+  const legal = d.legal_warnings||c.legalWarnings||d.warnings||[];
+  setEl('d-dd',`
     <div class="dd-card">
       <div class="dd-head"><div class="dd-ico dd-do">${IC.chk}</div><span class="dd-ttl dt-do">Recommended</span></div>
-      ${dos.map(x => `<div class="r-item"><div class="pip pip-do"></div><span>${x}</span></div>`).join('')
-        || `<p style="color:var(--muted);font-size:0.82rem;">No data available.</p>`}
+      ${dos.map(x=>`<div class="r-item"><div class="pip pip-do"></div><span>${x}</span></div>`).join('')
+        ||`<p style="color:#a0a0b0;font-size:1rem;">No data available.</p>`}
     </div>
     <div class="dd-card">
       <div class="dd-head"><div class="dd-ico dd-dont">${IC.x}</div><span class="dd-ttl dt-dont">Avoid</span></div>
-      ${donts.map(x => `<div class="r-item"><div class="pip pip-dont"></div><span>${x}</span></div>`).join('')
-        || `<p style="color:var(--muted);font-size:0.82rem;">No data available.</p>`}
+      ${donts.map(x=>`<div class="r-item"><div class="pip pip-dont"></div><span>${x}</span></div>`).join('')
+        ||`<p style="color:#a0a0b0;font-size:1rem;">No data available.</p>`}
     </div>`);
-
   setEl('d-legal', legal.length
-    ? legal.map(w => `
+    ? legal.map(w=>`
         <div class="leg-card">
           <div class="leg-ico">${IC.warn}</div>
           <div>
-            <div class="leg-title">${w.title || w.warning || ''}</div>
-            <div class="leg-text">${w.description || w.desc || ''}</div>
+            <div class="leg-title">${w.title||w.warning||''}</div>
+            <div class="leg-text">${w.description||w.desc||''}</div>
           </div>
         </div>`).join('')
-    : `<p style="color:var(--muted);font-size:0.82rem;">No legal warnings on record.</p>`
+    : `<p style="color:#a0a0b0;font-size:1rem;">No legal warnings on record.</p>`
   );
 }
 
-/* ── BUILD: VISA ── */
-function buildVisa(v, c) {
-  const status  = v.visa_status || c.visa_status || c.visaStatus || '';
+function buildVisa(v,c) {
+  const status  = v.visa_status||c.visa_status||c.visaStatus||'';
   const sl      = status.toLowerCase();
   const isFree  = sl.includes('free');
   const isArr   = sl.includes('arrival');
-  const cardCls = isFree ? 'vs-free'   : isArr ? 'vs-arrival' : 'vs-required';
-  const icoCls  = isFree ? 'vif'       : isArr ? 'via'        : 'vir';
-  const days    = v.visa_free_days || c.visa_free_days || '';
-  const info    = v.visa_info || v.notes || c.visa_info || 'Please verify entry requirements with the official embassy or consulate.';
-  const cname   = c.country_name || c.name || 'this destination';
-
-  setEl('d-visa', `
+  const cardCls = isFree?'vs-free':isArr?'vs-arrival':'vs-required';
+  const icoCls  = isFree?'vif':isArr?'via':'vir';
+  const days    = v.visa_free_days||c.visa_free_days||'';
+  const info    = v.visa_info||v.notes||c.visa_info||'Please verify entry requirements with the official embassy or consulate.';
+  const cname   = c.country_name||c.name||'this destination';
+  setEl('d-visa',`
     <div class="vs-card ${cardCls}">
       <div class="vs-ico ${icoCls}">${IC.pass}</div>
       <div>
-        <div class="vs-title">${v.visa_title || c.visa_title || visaLabel(status)}</div>
-        <div class="vs-sub">${days ? `Up to ${days} days` : 'Duration — contact embassy'}</div>
+        <div class="vs-title">${v.visa_title||c.visa_title||visaLabel(status)}</div>
+        <div class="vs-sub">${days?`Up to ${days} days`:'Duration — contact embassy'}</div>
       </div>
     </div>
     <div class="prose">
@@ -377,51 +359,48 @@ function buildVisa(v, c) {
     </div>`);
 }
 
-/* ── BUILD: HEALTH ── */
-function buildHealth(h, c) {
-  const req  = h.required_vaccines    || c.required_vaccines    || [];
-  const rec  = h.recommended_vaccines || c.recommended_vaccines || [];
-  const risk = h.health_risks         || c.health_risks         || h.active_outbreaks || [];
-  const med  = h.medication_rules     || '';
-
-  setEl('d-health', `
+function buildHealth(h,c) {
+  const req  = h.required_vaccines   ||c.required_vaccines   ||[];
+  const rec  = h.recommended_vaccines||c.recommended_vaccines||[];
+  const risk = h.health_risks        ||c.health_risks        ||h.active_outbreaks||[];
+  const med  = h.medication_rules||'';
+  setEl('d-health',`
     <div class="h-sec">
       <div class="h-head"><div class="h-ico hir">${IC.syr}</div><span class="h-ttl ht-r">Required Vaccines</span></div>
       <ul class="vax-list">
         ${req.length
-          ? req.map(x => `<li class="vax-it"><span class="vbg vbr">Required</span>${x}</li>`).join('')
-          : `<li class="vax-it" style="color:var(--muted);">No required vaccines for this destination.</li>`}
+          ? req.map(x=>`<li class="vax-it"><span class="vbg vbr">Required</span>${x}</li>`).join('')
+          : `<li class="vax-it" style="color:#a0a0b0;">No required vaccines for this destination.</li>`}
       </ul>
     </div>
     <div class="h-sec">
       <div class="h-head"><div class="h-ico hic">${IC.shld}</div><span class="h-ttl ht-c">Recommended</span></div>
       <ul class="vax-list">
-        ${rec.map(x => `<li class="vax-it"><span class="vbg vbc">Recommended</span>${x}</li>`).join('')
-          || `<li class="vax-it" style="color:var(--muted);">No recommendations on record.</li>`}
+        ${rec.map(x=>`<li class="vax-it"><span class="vbg vbc">Recommended</span>${x}</li>`).join('')
+          ||`<li class="vax-it" style="color:#a0a0b0;">No recommendations on record.</li>`}
       </ul>
     </div>
     <div class="h-sec">
       <div class="h-head"><div class="h-ico hirk">${IC.warn}</div><span class="h-ttl" style="color:var(--accent);">Health Risks</span></div>
       <div class="risk-wrap">
-        ${risk.map(x => `<span class="risk-t">${x}</span>`).join('')
-          || `<span style="color:var(--muted);font-size:0.80rem;">No active risks on record.</span>`}
+        ${risk.map(x=>`<span class="risk-t">${x}</span>`).join('')
+          ||`<span style="color:#a0a0b0;font-size:0.95rem;">No active risks on record.</span>`}
       </div>
-      ${med ? `<p style="margin-top:14px;font-size:0.80rem;color:var(--sub);line-height:1.6;">${med}</p>` : ''}
+      ${med?`<p style="margin-top:16px;font-size:0.96rem;color:#6a6a7e;line-height:1.65;">${med}</p>`:''}
     </div>`);
 }
 
-/* ── BUILD: EMERGENCY ── */
 function buildEmergency(em) {
-  const rows = [
-    { lbl: 'Police',    key: 'police_number',    ico: IC.pol  },
-    { lbl: 'Ambulance', key: 'ambulance_number', ico: IC.amb  },
-    { lbl: 'Fire',      key: 'fire_number',      ico: IC.fire },
-    { lbl: 'General',   key: 'general_emergency',ico: IC.sos  },
+  const rows=[
+    {lbl:'Police',    key:'police_number',    ico:IC.pol},
+    {lbl:'Ambulance', key:'ambulance_number', ico:IC.amb},
+    {lbl:'Fire',      key:'fire_number',      ico:IC.fire},
+    {lbl:'General',   key:'general_emergency',ico:IC.sos},
   ];
-  setEl('d-em', rows.map(r => {
-    const num = em[r.key] || '—';
+  setEl('d-em', rows.map(r=>{
+    const num = em[r.key]||'—';
     return `
-      <div class="em-tile" onclick="copyNum('${num}', '${r.lbl}')">
+      <div class="em-tile" onclick="copyNum('${num}','${r.lbl}')">
         <div class="em-ico">${r.ico}</div>
         <div class="em-lbl">${r.lbl}</div>
         <div class="em-num">${num}</div>
@@ -431,27 +410,26 @@ function buildEmergency(em) {
 }
 
 /* ── TABS ── */
-const TAB_ORDER = ['overview','places','rules','visa','health','emergency'];
-
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('on', TAB_ORDER[i] === tab));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
-  const panel = document.getElementById(`p-${tab}`);
-  if (panel) panel.classList.add('on');
+const TAB_ORDER=['overview','places','rules','visa','health','emergency'];
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',TAB_ORDER[i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  const panel=document.getElementById(`p-${tab}`);
+  if(panel) panel.classList.add('on');
 }
 
 /* ── NAVIGATION ── */
-function goBack() {
-  document.getElementById('detail').style.display    = 'none';
-  document.getElementById('home').style.display      = 'block';
-  document.getElementById('float-btn').style.display = 'none';
-  window.scrollTo(0, 0);
+function goBack(){
+  document.getElementById('detail').style.display   ='none';
+  document.getElementById('home').style.display     ='block';
+  document.getElementById('float-btn').style.display='none';
+  window.scrollTo(0,0);
 }
 
 /* ── UTILITIES ── */
-function copyNum(num, lbl) {
-  if (num === '—') return;
+function copyNum(num,lbl){
+  if(num==='—') return;
   navigator.clipboard.writeText(num)
-    .then(() => toast(`${lbl} number copied: ${num}`))
-    .catch(() => toast(`${lbl}: ${num}`));
-}
+    .then(()=>toast(`${lbl} number copied: ${num}`))
+    .catch(()=>toast(`${lbl}: ${num}`));
+} 
